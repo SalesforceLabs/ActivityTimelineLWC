@@ -144,7 +144,13 @@ public with sharing class RecordTimelineDataProvider {
         //get the data from the record
         String soqlStmt ='';
         if(objectApiName != 'ActivityHistory' && objectApiName != 'Task' && objectApiName != 'Event'){
-            soqlStmt ='select Id,'+String.join(newFieldsToQuery,',')+' from '+objectApiName+' where Id=:recordId';
+            if(objectApiName == 'AttachedContentNote'){
+                // special treatment for AttachedContentNote, since it is not a real object, 
+                // but a view on ContentDocumentLink and ContentNote
+                soqlStmt ='select Id,'+String.join(newFieldsToQuery,',')+' from ContentNote where Id=:recordId';
+            } else {
+                soqlStmt ='select Id,'+String.join(newFieldsToQuery,',')+' from '+objectApiName+' where Id=:recordId';
+            }
         }else{
             // make sure that the activity objects are queried with ALL ROWS to retrieve archived records also
             soqlStmt ='select Id,'+String.join(newFieldsToQuery,',')+' from '+objectApiName+' where Id=:recordId ALL ROWS';
