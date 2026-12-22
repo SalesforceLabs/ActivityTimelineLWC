@@ -144,7 +144,13 @@ public with sharing class RecordTimelineDataProvider {
         //get the data from the record
         String soqlStmt ='';
         if(objectApiName != 'ActivityHistory' && objectApiName != 'Task' && objectApiName != 'Event'){
-            soqlStmt ='select Id,'+String.join(newFieldsToQuery,',')+' from '+objectApiName+' where Id=:recordId';
+            if(objectApiName == 'AttachedContentNote'){
+                // special treatment for AttachedContentNote, since it is not a real object, 
+                // but a view on ContentDocumentLink and ContentNote
+                soqlStmt ='select Id,'+String.join(newFieldsToQuery,',')+' from ContentNote where Id=:recordId';
+            } else {
+                soqlStmt ='select Id,'+String.join(newFieldsToQuery,',')+' from '+objectApiName+' where Id=:recordId';
+            }
         }else{
             // make sure that the activity objects are queried with ALL ROWS to retrieve archived records also
             soqlStmt ='select Id,'+String.join(newFieldsToQuery,',')+' from '+objectApiName+' where Id=:recordId ALL ROWS';
@@ -215,10 +221,30 @@ public with sharing class RecordTimelineDataProvider {
                 apexResp.apexData=provider.getData(recordId, dateFilter);
                 apexResp.recordIdentifierField=provider.getRecordIdentifierField();
                 apexResp.baseUrlForRecordDetail=provider.getBaseUrlForRecordDetail();
-                apexResp.fieldsWithTypes=provider.getFieldsToDisplayWithTypes();
                 apexResp.isSalesforceObject=provider.isSalesforceObject();
                 apexResp.isUiApiNotSupported=provider.isUiApiNotSupported();
-				apexData.put(childObjConf.Id, apexResp);
+
+                List<TimelineFieldType> fieldsWithTypes = provider.getFieldsToDisplayWithTypes();
+
+                // If the provider does not supply field type metadata, derive it from Fields_to_Display__c
+                // on the config record using schema describe so labels and types come from org metadata.
+                if ((fieldsWithTypes == null || fieldsWithTypes.isEmpty())
+                        && !String.isBlank(childObjConf.Fields_to_Display__c)
+                        && !String.isBlank(childObjConf.Object__c)) {
+                    fieldsWithTypes = new List<TimelineFieldType>();
+                    Map<String, Schema.SObjectField> fieldMap =
+                        Schema.getGlobalDescribe().get(childObjConf.Object__c).getDescribe().fields.getMap();
+                    for (String fieldApiName : childObjConf.Fields_to_Display__c.split(',')) {
+                        String trimmed = fieldApiName.trim();
+                        if (fieldMap.containsKey(trimmed.toLowerCase())) {
+                            Schema.DescribeFieldResult dfr = fieldMap.get(trimmed.toLowerCase()).getDescribe();
+                            fieldsWithTypes.add(new TimelineFieldType(dfr.getLabel(), trimmed, dfr.getType()));
+                        }
+                    }
+                }
+
+                apexResp.fieldsWithTypes = fieldsWithTypes;
+                apexData.put(childObjConf.Id, apexResp);
             }
         }
         return apexData;
