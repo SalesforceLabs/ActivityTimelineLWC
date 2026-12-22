@@ -1,20 +1,17 @@
-# Activity Timeline Lightning WebComponent
+# README
 
-LWC implementation of https://lightningdesignsystem.com/components/activity-timeline/#site-main-content
+A repo containing all the basic file templates and general guidelines for any open source project at Salesforce.
 
-### Org prerequisites
+## Usage
 
-- Enable "Mobile App QuickStart"
-- Enable "Lightning Notes"
+It's required that all files must be placed at the top level of your repository.
 
-### Key features
+> **NOTE** Your README should contain detailed, useful information about the project!
 
-- Activity timeline for any object
-- Can pull in all related/child objects of a parent object beyond Tasks and Events
-- Configured through a custom object configuration 
-- Can have multiple configurations for the same object that can be used in different app pages or by critieria
-- Ability to use an Apex dataprovider for retrieving related object data
-- Integrated quick action support for Log a Call, New Task, New Event and Send Email
+## CODEOWNERS and GUS info
 
-### Using unmanaged version
-When installing the unmanaged version, make sure to remove the package namespace (timeline__) from the activityTimeline.js file.
+Keep the `#ECCN:Open Source` and `#GUSINFO:` lines in `CODEOWNERS`. The template value
+`#GUSINFO:Open Source,Open Source Workflow` is a placeholder: the OSPO records your real
+GUS Scrum Team and Product Tag privately when the repo is made public. If you are happy for
+your team to be public, you may replace it with `#GUSINFO:<GUS Scrum Team>,<GUS Product Tag>`,
+which then takes precedence (keep it current if your team changes).
